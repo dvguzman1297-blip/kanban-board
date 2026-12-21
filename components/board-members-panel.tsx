@@ -2,14 +2,59 @@
 import { ListRowsSkeleton } from "@/components/skeletons";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, X } from "lucide-react";
+import { Trash2, UserPlus, X } from "lucide-react";
+import { sendBoardInvite } from "@/app/actions";
 import {
   cancelBoardInvite, listBoardMembers, removeBoardMember, updateMemberRole, type InviteRow, type MemberRow, type MembersResult,
 } from "@/app/members-actions";
 
-const select = "h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-xs text-zinc-200 outline-none focus:border-indigo-500";
+const select = "h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-xs text-zinc-200 outline-none focus:border-accent-500";
 
-export function BoardMembersPanel({ boardId, refreshKey }: { boardId: string; refreshKey: number }) {
+/** Invite form plus the people already on the board. Owner only. */
+export function MembersSection({ boardId }: { boardId: string }) {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"editor" | "viewer">("editor");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const [invitesSent, setInvitesSent] = useState(0); // bumps to refresh the member list
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPending(true); setError(""); setSentTo("");
+    try {
+      const result = await sendBoardInvite(boardId, email, role);
+      if ("error" in result) { setError(result.error ?? "Could not send invitation."); return; }
+      setSentTo(email);
+      setEmail("");
+      setInvitesSent((n) => n + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send invitation.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <div>
+      <form onSubmit={submit} className="space-y-2">
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@example.com" aria-label="Email address to invite" className="fd-input" />
+        <div className="flex gap-2">
+          <select value={role} onChange={(e) => setRole(e.target.value as "editor" | "viewer")} aria-label="Permission" className="fd-input min-w-0 flex-1">
+            <option value="editor">Editor · can edit</option>
+            <option value="viewer">Viewer · read and comment</option>
+          </select>
+          <button disabled={pending} className="fd-btn fd-btn-primary h-9"><UserPlus className="h-4 w-4" />{pending ? "Sending…" : "Invite"}</button>
+        </div>
+        {error && <p role="alert" className="break-words text-sm text-rose-400">{error}</p>}
+        {sentTo && <p role="status" className="text-sm text-emerald-300">Invitation sent to {sentTo}.</p>}
+      </form>
+      <BoardMembersPanel boardId={boardId} refreshKey={invitesSent} />
+    </div>
+  );
+}
+
+function BoardMembersPanel({ boardId, refreshKey }: { boardId: string; refreshKey: number }) {
   const router = useRouter();
   const [members, setMembers] = useState<MemberRow[] | null>(null);
   const [invites, setInvites] = useState<InviteRow[]>([]);
@@ -54,7 +99,7 @@ export function BoardMembersPanel({ boardId, refreshKey }: { boardId: string; re
               {m.avatarUrl
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={m.avatarUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-                : <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">{m.name[0]?.toUpperCase()}</span>}
+                : <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-600 text-xs font-semibold text-white">{m.name[0]?.toUpperCase()}</span>}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{m.name}</p>
                 {m.email && <p className="truncate text-xs text-zinc-500">{m.email}</p>}

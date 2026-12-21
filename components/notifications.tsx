@@ -77,9 +77,9 @@ export function NotificationItem({ n, onRead, onPatch, onNavigate }: {
     onPatch(n.id, { is_read: true, metadata: { ...m, status: "declined" } });
   };
 
-  const shell = `flex gap-3 rounded-xl px-3 py-3 text-sm ${n.is_read ? "" : "bg-indigo-500/10"}`;
+  const shell = `flex gap-3 rounded-md px-3 py-2.5 text-[13px] ${n.is_read ? "" : "bg-accent-500/10"}`;
   const icon = (
-    <span aria-hidden className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300"><Icon className="h-4 w-4" /></span>
+    <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-800 text-zinc-400"><Icon className="h-3.5 w-3.5" /></span>
   );
   const time = <time dateTime={n.created_at} title={new Date(n.created_at).toLocaleString()} className="text-xs text-zinc-500">{timeAgo(n.created_at)}</time>;
 
@@ -101,7 +101,7 @@ export function NotificationItem({ n, onRead, onPatch, onNavigate }: {
             </span>
           ) : (
             <div className="mt-2 flex gap-2">
-              <button onClick={accept} disabled={busy !== null} className="flex h-8 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-60">
+              <button onClick={accept} disabled={busy !== null} className="flex h-8 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-xs font-medium text-white hover:bg-accent-500 disabled:opacity-60">
                 {busy === "accept" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}Accept
               </button>
               <button onClick={decline} disabled={busy !== null} className="flex h-8 items-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-60">
@@ -111,7 +111,7 @@ export function NotificationItem({ n, onRead, onPatch, onNavigate }: {
           )}
           {error && <p role="alert" className="mt-2 text-xs text-rose-400">{error}</p>}
         </div>
-        {!n.is_read && !done && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-400" />}
+        {!n.is_read && !done && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent-400" />}
       </li>
     );
   }
@@ -125,7 +125,7 @@ export function NotificationItem({ n, onRead, onPatch, onNavigate }: {
         {n.message && <p className="break-words text-zinc-400">{n.message}</p>}
         <div className="mt-1">{time}</div>
       </div>
-      {!n.is_read && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-400" />}
+      {!n.is_read && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent-400" />}
     </>
   );
   return (

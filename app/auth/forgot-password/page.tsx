@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard title="Reset your password" subtitle="We'll email you a reset link"
-      footer={<Link href="/auth/login" className="text-indigo-300 hover:underline">Back to sign in</Link>}>
+      footer={<Link href="/auth/login" className="text-accent-300 hover:underline">Back to sign in</Link>}>
       {sent ? (
         <p className="text-sm text-emerald-400">If that email has an account, a reset link is on its way.</p>
       ) : (

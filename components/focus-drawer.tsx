@@ -48,12 +48,12 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
 
       {/* Minimised "toast": click to reopen, X to end the session */}
       {card && !open && (
-        <div className="fixed bottom-4 right-4 z-40 flex items-center overflow-hidden rounded-full bg-indigo-600 text-white shadow-lg">
+        <div className="fixed bottom-4 right-4 z-40 flex items-center overflow-hidden rounded-full bg-accent-600 text-white shadow-lg">
           <button onClick={() => setOpen(true)} className="px-4 py-2 text-sm font-medium">
             {mm}:{ss} · {card.title.slice(0, 20)}
           </button>
           <button onClick={endSession} aria-label="End focus session" title="End focus session"
-            className="border-l border-white/20 px-2.5 py-2 hover:bg-indigo-500">
+            className="border-l border-white/20 px-2.5 py-2 hover:bg-accent-500">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -69,9 +69,9 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
             <p className="mt-2 text-xs uppercase tracking-wide text-zinc-500">Focusing on</p>
             <h3 className="mt-1 text-lg font-semibold leading-snug">{card.title}</h3>
             <div className="my-10 text-center font-mono text-6xl tabular-nums">{mm}:{ss}</div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full bg-accent-500 transition-all" style={{ width: `${pct}%` }} /></div>
             <div className="mt-8 flex justify-center gap-3">
-              <button onClick={() => setRunning((r) => !r)} className="rounded-full bg-indigo-600 p-3 text-white hover:bg-indigo-500">
+              <button onClick={() => setRunning((r) => !r)} className="rounded-full bg-accent-600 p-3 text-white hover:bg-accent-500">
                 {running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
               </button>
               <button onClick={() => { setRunning(false); setLeft(DURATION); }} className="rounded-full bg-zinc-800 p-3 hover:bg-zinc-700"><RotateCcw className="h-5 w-5" /></button>

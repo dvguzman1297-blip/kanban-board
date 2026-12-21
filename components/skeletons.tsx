@@ -13,13 +13,9 @@ function Region({ label, className = "", children }: { label: string; className?
 
 export function KanbanCardSkeleton({ cover = false }: { cover?: boolean }) {
   return (
-    <div aria-hidden className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3">
-      {cover && <Bone className="mb-3 h-24 w-full rounded-md" />}
-      <Bone className="h-4 w-4/5" />
-      <div className="mt-3 flex gap-1.5">
-        <Bone className="h-4 w-12 rounded-full" />
-        <Bone className="h-4 w-16 rounded-full" />
-      </div>
+    <div aria-hidden className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
+      {cover && <Bone className="mb-3 h-24 w-full" />}
+      <Bone className="h-3.5 w-4/5" />
       <div className="mt-3 flex items-center justify-between">
         <Bone className="h-3 w-20" />
         <Bone className="h-5 w-5 rounded-full" />
@@ -30,15 +26,12 @@ export function KanbanCardSkeleton({ cover = false }: { cover?: boolean }) {
 
 export function KanbanColumnSkeleton({ cards = 3 }: { cards?: number }) {
   return (
-    <section aria-hidden className="flex w-[82vw] max-w-xs shrink-0 flex-col rounded-xl border border-zinc-800 bg-zinc-900/60 md:w-auto md:max-w-none md:min-w-[11rem] md:flex-1">
-      <div className="flex items-center justify-between gap-2 px-3 py-3">
-        <div className="flex items-center gap-2">
-          <Bone className="h-2.5 w-2.5 rounded-full" />
-          <Bone className="h-4 w-24" />
-        </div>
-        <Bone className="h-5 w-8 rounded-full" />
+    <section aria-hidden className="flex w-[82vw] max-w-xs shrink-0 flex-col rounded-lg bg-zinc-800/25 md:w-auto md:max-w-none md:min-w-[13rem] md:flex-1">
+      <div className="flex h-9 items-center gap-2 px-2">
+        <Bone className="h-2 w-2 rounded-full" />
+        <Bone className="h-3.5 w-24" />
       </div>
-      <div className="flex flex-col gap-2 px-3 pb-3">
+      <div className="flex flex-col gap-1.5 px-1.5 pb-1.5 pt-3">
         {Array.from({ length: cards }, (_, i) => <KanbanCardSkeleton key={i} cover={i === 0} />)}
       </div>
     </section>
@@ -48,17 +41,17 @@ export function KanbanColumnSkeleton({ cards = 3 }: { cards?: number }) {
 export function BoardViewSkeleton({ columns = 5 }: { columns?: number }) {
   return (
     <Region label="Loading board" className="flex h-full flex-col">
-      <div className="border-b border-zinc-800 px-4 py-3 md:px-6 md:py-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Bone className="h-6 w-48" />
-          <Bone className="hidden h-6 w-28 rounded-full sm:block" />
-          <div className="ml-auto flex gap-2"><Bone className="h-9 w-24" /><Bone className="h-9 w-32" /></div>
+      <div className="border-b border-zinc-800 px-3 md:px-4">
+        <div className="flex items-center gap-3 pl-1 pt-2.5">
+          <Bone className="h-6 w-40" />
+          <div className="ml-auto flex gap-1"><Bone className="h-8 w-20" /><Bone className="h-8 w-8" /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Bone className="h-9 w-full sm:w-56" /><Bone className="h-9 w-28" /><Bone className="h-9 w-28" />
+        <div className="mt-1 flex gap-4 py-2.5">
+          {Array.from({ length: 5 }, (_, i) => <Bone key={i} className="h-3.5 w-14" />)}
         </div>
       </div>
-      <div className="flex flex-1 gap-3 overflow-hidden p-4 md:gap-4 md:p-6">
+      <div className="flex gap-1.5 px-3 py-2 md:px-4"><Bone className="h-8 w-52" /><Bone className="h-8 w-20" /></div>
+      <div className="flex flex-1 gap-2.5 overflow-hidden px-3 pb-3 md:px-4">
         {Array.from({ length: columns }, (_, i) => <KanbanColumnSkeleton key={i} cards={i % 3 === 1 ? 2 : 3} />)}
       </div>
     </Region>
@@ -67,37 +60,20 @@ export function BoardViewSkeleton({ columns = 5 }: { columns?: number }) {
 
 export function DashboardSkeleton() {
   return (
-    <Region label="Loading dashboard" className="h-full overflow-hidden p-4 md:p-6">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <section>
-          <Bone className="mb-4 h-8 w-64" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} aria-hidden className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-                <div className="mb-3 flex items-center justify-between"><Bone className="h-3 w-24" /><Bone className="h-7 w-7 rounded-lg" /></div>
-                <Bone className="h-7 w-16" /><Bone className="mt-2 h-3 w-32" />
-              </div>
-            ))}
+    <Region label="Loading dashboard" className="h-full overflow-hidden px-4 py-5 md:px-8 md:py-7">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <div className="space-y-2"><Bone className="h-6 w-56" /><Bone className="h-3 w-40" /></div>
+        <div aria-hidden className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-800 bg-zinc-800 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="space-y-2 bg-zinc-900 px-4 py-3"><Bone className="h-3 w-20" /><Bone className="h-6 w-10" /><Bone className="h-3 w-24" /></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="space-y-6">
+            <div className="space-y-2"><Bone className="h-4 w-28" /><Bone className="h-40 w-full rounded-lg" /></div>
+            <div className="grid gap-2.5 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Bone key={i} className="h-24 rounded-lg" />)}</div>
           </div>
-        </section>
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="lg:col-span-2">
-            <div className="mb-3 flex items-center justify-between"><Bone className="h-4 w-28" /><Bone className="h-8 w-28" /></div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} aria-hidden className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-                  <Bone className="mb-3 h-5 w-40" />
-                  <Bone className="mb-2 h-2 w-full rounded-full" />
-                  <div className="mb-3 flex gap-3"><Bone className="h-3 w-14" /><Bone className="h-3 w-14" /><Bone className="h-3 w-14" /></div>
-                  <div className="flex justify-between"><Bone className="h-3 w-16" /><Bone className="h-5 w-20 rounded-full" /><Bone className="h-3 w-24" /></div>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section>
-            <Bone className="mb-3 h-4 w-40" />
-            <div className="space-y-2">{Array.from({ length: 3 }, (_, i) => <KanbanCardSkeleton key={i} />)}</div>
-          </section>
+          <ListRowsSkeleton rows={6} avatar={false} />
         </div>
       </div>
     </Region>

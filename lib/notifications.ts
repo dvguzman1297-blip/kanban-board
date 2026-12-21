@@ -1,3 +1,5 @@
+import { toISO } from "./board-utils";
+import { formatDate } from "./format-date";
 export type NotificationType = "board_invite" | "card_assigned" | "card_overdue" | "comment_mention" | "system";
 export type InviteStatus = "accepted" | "declined" | "cancelled";
 
@@ -41,10 +43,10 @@ export type OverdueCard = { id: string; board_id: string; title: string; due_dat
  * Overdue cards shown as notifications. They aren't stored: they're derived from the cards on every load, so they
  * disappear once a card is done, rescheduled or archived. `is_read` is true so they never inflate the unread badge.
  */
-export function overdueNotifications(cards: OverdueCard[], boardName: Record<string, string>): AppNotification[] {
+export function overdueNotifications(cards: OverdueCard[], boardName: Record<string, string>, today = toISO(new Date())): AppNotification[] {
   return [...cards].sort((a, b) => a.due_date.localeCompare(b.due_date)).map((c) => ({
     id: `${OVERDUE_PREFIX}${c.id}`, user_id: "", type: "card_overdue" as const, title: "Card overdue",
-    message: `“${c.title}” was due ${c.due_date}${boardName[c.board_id] ? ` · ${boardName[c.board_id]}` : ""}`,
+    message: `“${c.title}” was due ${formatDate(c.due_date, today).replace(/^Yesterday$/, "yesterday")}${boardName[c.board_id] ? ` · ${boardName[c.board_id]}` : ""}`,
     metadata: { board_id: c.board_id, card_id: c.id, card_title: c.title },
     is_read: true, created_at: `${c.due_date}T00:00:00.000Z`,
   }));

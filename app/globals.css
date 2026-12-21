@@ -12,6 +12,24 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Design tokens. The accent is taken from the FlowDeck mark; the neutrals are tightened for calmer surfaces.
+   theme.css overrides these for light mode. */
+@theme {
+  --color-accent-200: #b8eae3;
+  --color-accent-300: #6fd3cb;
+  --color-accent-400: #2fb5b0;
+  --color-accent-500: #14918f;
+  --color-accent-600: #0a7e83;
+  --color-accent-700: #086a6f;
+
+  --color-zinc-500: #81818c;
+  --color-zinc-600: #5b5b64;
+  --color-zinc-700: #34343b;
+  --color-zinc-800: #232328;
+  --color-zinc-900: #131316;
+  --color-zinc-950: #0b0b0d;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -22,34 +40,44 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.flowdeck-card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.125rem;
-  min-height: 1.5rem;
-  margin-top: 0.25rem;
-  overflow: hidden;
-  transition: max-height 140ms ease, min-height 140ms ease, margin-top 140ms ease, opacity 140ms ease;
+@layer base {
+  * { scrollbar-width: thin; scrollbar-color: var(--color-zinc-800) transparent; }
+  ::selection { background: color-mix(in oklab, var(--color-accent-500) 40%, transparent); }
+  button:not(:disabled), [role="button"], summary, label:has(> input[type="radio"]), label:has(> input[type="checkbox"]) { cursor: pointer; }
+  :where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--color-accent-400); outline-offset: 1px; }
 }
+
+/* Shared control styles. Utilities still win, so any of these can be adjusted in place. */
+@layer components {
+  .fd-btn { @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50; }
+  .fd-btn-primary { @apply bg-accent-600 text-white hover:bg-accent-500; }
+  .fd-btn-secondary { @apply border border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800; }
+  .fd-btn-ghost { @apply text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100; }
+  .fd-btn-active { @apply bg-accent-500/15 text-accent-300 hover:bg-accent-500/25; }
+  .fd-icon-btn { @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100; }
+  .fd-input { @apply h-9 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-accent-500; }
+  .fd-menu { @apply rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/30; }
+  .fd-menu-item { @apply flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50; }
+  .fd-kbd { @apply rounded border border-zinc-800 bg-zinc-950 px-1.5 font-sans text-[10px] leading-4 text-zinc-500; }
+  .fd-section-title { @apply text-[13px] font-medium text-zinc-400; }
+  .fd-panel { @apply overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900; }
+}
+
+/* Card quick actions: a floating toolbar on hover, so cards never change height under the pointer.
+   Touch screens have no hover, so they keep just the focus button, in the card's footer. */
+.fd-card-actions { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+.fd-card-actions > [data-hover-only] { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
-  .flowdeck-card-actions {
-    max-height: 0;
-    min-height: 0;
-    margin-top: 0;
-    opacity: 0;
-    pointer-events: none;
+  .fd-card-actions {
+    position: absolute; top: -0.75rem; right: 0.375rem; margin-top: 0; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+    border: 1px solid var(--color-zinc-800); border-radius: 0.375rem; background: var(--color-zinc-900);
+    opacity: 0; pointer-events: none; transition: opacity 100ms ease;
   }
-
-  .group:hover .flowdeck-card-actions,
-  .group:focus-within .flowdeck-card-actions {
-    max-height: 1.5rem;
-    min-height: 1.5rem;
-    margin-top: 0.25rem;
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .fd-card-actions > [data-hover-only] { display: inline-flex; }
+  .group:hover > .fd-card-actions, .group:focus-within > .fd-card-actions { opacity: 1; pointer-events: auto; }
 }

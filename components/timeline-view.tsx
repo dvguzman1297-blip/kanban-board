@@ -12,7 +12,6 @@ import type { Card, Column, Member } from "@/lib/types";
 
 export type TimelinePatch = Pick<Card, "start_date" | "due_date" | "start_time" | "due_time">;
 
-const LABEL_W = 200;
 const MODES: [Mode, string][] = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["quarter", "Quarter"]];
 const STORAGE_KEY = "flowdeck:timeline-mode";
 
@@ -57,6 +56,47 @@ function headerFor(mode: Mode, win: Win, today: string, k: number): { top: Seg[]
   return { top: monthSegs(win), bottom: k >= 14 ? daySegs(win, today) : weekSegs(win) };
 }
 
+/** Quick ranges and custom dates, behind one button so the chart keeps the room. */
+function RangeMenu({ win, today, active, onPreset, onRange }: {
+  win: Win; today: string; active: boolean; onPreset: (label: string, w: Win) => void; onRange: (start: string, end: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); window.removeEventListener("keydown", onKey); };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open} aria-label="Date range" title="Date range"
+        className={`fd-btn ${active ? "fd-btn-active" : "fd-btn-ghost"}`}>
+        <CalendarRange className="h-4 w-4" /><span className="hidden sm:inline">Range</span>
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Date range" className="fd-menu absolute right-0 top-10 z-40 w-56">
+          {presets(today).map((p) => (
+            <button key={p.label} type="button" onClick={() => { onPreset(p.label, p.win); setOpen(false); }} className="fd-menu-item">{p.label}</button>
+          ))}
+          <div className="my-1 border-t border-zinc-800" />
+          <div className="space-y-2 px-2.5 py-1.5 text-xs text-zinc-500">
+            <label className="flex items-center justify-between gap-2">From
+              <input type="date" value={win.start} max={win.end} onChange={(e) => onRange(e.target.value, win.end)} className="fd-input h-8 w-36 px-2 text-xs" />
+            </label>
+            <label className="flex items-center justify-between gap-2">To
+              <input type="date" value={win.end} min={win.start} onChange={(e) => onRange(win.start, e.target.value)} className="fd-input h-8 w-36 px-2 text-xs" />
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 type Gesture = { cardId: string; pointerId: number; mode: GestureMode; originX: number; deltaMin: number; base: Span };
 
 export function TimelineView({ columns, cards, colColors, onEdit, onChange, exportData }: {
@@ -88,8 +128,18 @@ export function TimelineView({ columns, cards, colColors, onEdit, onChange, expo
   const suppressClick = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
 
+  const [viewW, setViewW] = useState(0);
+  useEffect(() => {
+    if (!scroller.current) return;
+    const observer = new ResizeObserver(([entry]) => setViewW(entry.contentRect.width));
+    observer.observe(scroller.current);
+    return () => observer.disconnect();
+  }, []);
+
   const win = useMemo(() => windowFor(mode, anchor, custom ?? undefined), [mode, anchor, custom]);
-  const perDay = pxPerDay(mode, win);
+  const labelW = viewW && viewW < 600 ? 140 : 200;
+  // Short ranges stretch to fill the pane, so the grid never stops partway across.
+  const perDay = Math.max(pxPerDay(mode, win), viewW ? (viewW - labelW - 1) / winLength(win) : 0);
   const k = perDay / MIN_DAY; // pixels per minute
   const snap = mode === "day" ? 30 : MIN_DAY;
   const trackW = winLength(win) * perDay;
@@ -159,60 +209,44 @@ export function TimelineView({ columns, cards, colColors, onEdit, onChange, expo
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col p-4 md:p-6">
-      <div className="mb-3 space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Timeline granularity" className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-0.5">
-            {MODES.map(([m, label]) => (
-              <button key={m} onClick={() => pickMode(m)} aria-pressed={mode === m}
-                className={`rounded-md px-3 py-1.5 text-sm ${mode === m ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-100"}`}>
-                {label}<span className="hidden sm:inline">{m === "quarter" ? " / Roadmap" : ""}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1">
-            <button onClick={() => step(-1)} aria-label="Previous" className="flex h-9 items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-sm text-zinc-300 hover:border-zinc-700"><ChevronLeft className="h-4 w-4" /><span className="hidden sm:inline">Prev</span></button>
-            <button onClick={jumpToday} className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-300 hover:border-zinc-700">Jump to Today</button>
-            <button onClick={() => step(1)} aria-label="Next" className="flex h-9 items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-sm text-zinc-300 hover:border-zinc-700"><span className="hidden sm:inline">Next</span><ChevronRight className="h-4 w-4" /></button>
-          </div>
-          <h2 aria-live="polite" className="flex items-center gap-1.5 text-sm font-semibold"><CalendarRange className="h-4 w-4 text-zinc-500" />{rangeLabel}</h2>
-          <div className="ml-auto flex items-center gap-2">
-            {exportError && <span role="alert" className="text-xs text-rose-400">{exportError}</span>}
-            <button onClick={exportExcel} disabled={exporting || !exportData.cards.some((c) => !c.archived_at)} title="Download the whole board as an Excel Gantt chart"
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-300 hover:border-zinc-700 disabled:opacity-50">
-              <Download className="h-4 w-4" />{exporting ? "Exporting…" : "Export Excel"}
+    <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 md:px-4 md:pb-4">
+      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 aria-live="polite" className="mr-auto pl-1 text-sm font-semibold">{rangeLabel}</h2>
+        {exportError && <span role="alert" className="text-xs text-rose-400">{exportError}</span>}
+        <div role="group" aria-label="Timeline granularity" className="flex rounded-md border border-zinc-800 p-0.5 max-sm:order-last">
+          {MODES.map(([m, label]) => (
+            <button key={m} onClick={() => pickMode(m)} aria-pressed={mode === m} title={m === "quarter" ? "Quarter / Roadmap" : undefined}
+              className={`rounded px-2 py-1 text-[13px] transition-colors sm:px-2.5 ${mode === m ? "bg-zinc-800 font-medium text-zinc-100" : "text-zinc-500 hover:text-zinc-200"}`}>
+              {label}
             </button>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-zinc-500">Quick range:</span>
-          {presets(today).map((p) => (
-            <button key={p.label} onClick={() => applyPreset(p.label, p.win)}
-              className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-zinc-300 hover:border-zinc-600">{p.label}</button>
           ))}
-          <span className="ml-2 text-zinc-500">Custom:</span>
-          <label className="flex items-center gap-1 text-zinc-500">From
-            <input type="date" value={win.start} max={win.end} onChange={(e) => setRange(e.target.value, win.end)} className="h-8 rounded-lg border border-zinc-800 bg-zinc-900 px-2 text-xs text-zinc-200 outline-none focus:border-indigo-500" />
-          </label>
-          <label className="flex items-center gap-1 text-zinc-500">To
-            <input type="date" value={win.end} min={win.start} onChange={(e) => setRange(win.start, e.target.value)} className="h-8 rounded-lg border border-zinc-800 bg-zinc-900 px-2 text-xs text-zinc-200 outline-none focus:border-indigo-500" />
-          </label>
-          <span className="hidden text-zinc-600 lg:inline">Drag a bar to move it; drag either edge to resize{mode === "day" ? " (30-minute steps)" : ""}.</span>
+        </div>
+        <div className="flex items-center max-sm:order-last max-sm:ml-auto">
+          <button onClick={() => step(-1)} aria-label="Previous" className="fd-icon-btn"><ChevronLeft className="h-4 w-4" /></button>
+          <button onClick={jumpToday} className="fd-btn fd-btn-ghost">Today</button>
+          <button onClick={() => step(1)} aria-label="Next" className="fd-icon-btn"><ChevronRight className="h-4 w-4" /></button>
+        </div>
+        <div className="flex items-center gap-1">
+          <button onClick={exportExcel} disabled={exporting || !exportData.cards.some((c) => !c.archived_at)} aria-label="Export Excel"
+            title="Download the whole board as an Excel Gantt chart" className="fd-btn fd-btn-ghost">
+            <Download className="h-4 w-4" /><span className="hidden sm:inline">{exporting ? "Exporting…" : "Export Excel"}</span>
+          </button>
+          <RangeMenu win={win} today={today} active={mode === "custom"} onPreset={applyPreset} onRange={setRange} />
         </div>
       </div>
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950">
-        <div style={{ width: LABEL_W + trackW }} className="min-w-full">
+        <div style={{ width: labelW + trackW }} className="min-w-full">
           {/* header */}
           <div className="sticky top-0 z-20 border-b border-zinc-800 bg-zinc-900">
             {[header.top, header.bottom].map((segs, row) => (
               <div key={row} className="flex">
-                <div style={{ width: LABEL_W }} className={`sticky left-0 z-30 flex shrink-0 items-center border-r border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-400 ${row === 0 ? "h-8" : "h-10"}`}>
+                <div style={{ width: labelW }} className={`sticky left-0 z-30 flex shrink-0 items-center border-r border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-400 ${row === 0 ? "h-8" : "h-10"}`}>
                   {row === 0 ? "Stage / task" : ""}
                 </div>
                 {segs.map((s) => (
                   <div key={s.key} title={s.sub ? `${s.sub} ${s.label}` : s.label} style={{ width: s.days * perDay }}
-                    className={`flex shrink-0 flex-col items-center justify-center overflow-hidden whitespace-nowrap border-r border-zinc-800/70 text-[10px] ${row === 0 ? "h-8" : "h-10"} ${s.strong ? "bg-indigo-500/10 text-indigo-200" : "text-zinc-500"}`}>
+                    className={`flex shrink-0 flex-col items-center justify-center overflow-hidden whitespace-nowrap border-r border-zinc-800/70 text-[10px] ${row === 0 ? "h-8" : "h-10"} ${s.strong ? "bg-accent-500/10 text-accent-200" : "text-zinc-500"}`}>
                     {row === 1 && s.sub && perDay >= 30 ? <span>{s.sub}</span> : null}
                     <span>{s.label}</span>
                   </div>
@@ -225,7 +259,7 @@ export function TimelineView({ columns, cards, colColors, onEdit, onChange, expo
             const stage = cards.filter((c) => c.column_id === column.id).sort((a, b) => a.order_index - b.order_index);
             return (
               <section key={column.id}>
-                <div className="sticky left-0 z-10 flex h-9 items-center gap-2 border-y border-zinc-800 bg-zinc-900/70 px-3 text-xs font-semibold text-zinc-300" style={{ width: LABEL_W }}>
+                <div className="sticky left-0 z-10 flex h-9 items-center gap-2 border-y border-zinc-800 bg-zinc-900/70 px-3 text-xs font-semibold text-zinc-300" style={{ width: labelW }}>
                   <span className={`h-2 w-2 shrink-0 rounded-full ${PALETTE[colColors[column.id]].dot}`} />
                   <span className="min-w-0 break-words [overflow-wrap:anywhere]">{column.name}</span>
                   <span className="ml-auto shrink-0 rounded-full bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500">{stage.length}</span>
@@ -241,20 +275,20 @@ export function TimelineView({ columns, cards, colColors, onEdit, onChange, expo
                   const side = span.e <= 0 ? "earlier" : "later";
                   return (
                     <div key={card.id} className="flex min-h-12 border-b border-zinc-800/70">
-                      <button onClick={() => onEdit(card.id)} title={card.title} style={{ width: LABEL_W }}
+                      <button onClick={() => onEdit(card.id)} title={card.title} style={{ width: labelW }}
                         className="sticky left-0 z-[1] shrink-0 border-r border-zinc-800 bg-zinc-950 px-3 text-left text-xs text-zinc-300 hover:bg-zinc-900">
                         <span className="block truncate">{card.title}</span>
                       </button>
                       <div className="relative min-h-12" style={{
                         width: trackW,
-                        backgroundImage: "linear-gradient(to right, rgba(63,63,70,0.42) 1px, transparent 1px)",
+                        backgroundImage: "linear-gradient(to right, var(--color-zinc-800) 1px, transparent 1px)",
                         backgroundSize: mode === "day" ? `${perDay / 24}px 100%` : mode === "quarter" ? "0 0" : `${perDay * (perDay < 10 ? 7 : 1)}px 100%`,
                       }}>
-                        {todayLeft !== null && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-px bg-indigo-400/60" style={{ left: todayLeft }} />}
+                        {todayLeft !== null && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-[1] w-px bg-accent-400/60" style={{ left: todayLeft }} />}
                         {box ? (
                           <div className={`absolute top-2 z-[2] flex h-8 touch-none select-none items-center overflow-hidden border px-1 text-[11px] shadow-sm ${PALETTE[colorKey].card} ${isDoneName(column.name) ? "opacity-55" : ""} ${box.clippedLeft ? "rounded-l-none border-l-0" : "rounded-l"} ${box.clippedRight ? "rounded-r-none border-r-0" : "rounded-r"}`}
                             style={{ left: box.left, width: box.width }}
-                            role="button" tabIndex={0}
+                            role="button" tabIndex={0} title={`${card.title}\nDrag to move, or drag an edge to resize${mode === "day" ? " (30-minute steps)" : ""}`}
                             aria-label={`${card.title}, ${shifted.start_date}${shifted.start_time ? ` ${shifted.start_time.slice(0, 5)}` : ""} to ${shifted.due_date}${shifted.due_time ? ` ${shifted.due_time.slice(0, 5)}` : ""}`}
                             onPointerDown={(e) => begin(e, card)} onPointerMove={move} onPointerUp={finish} onPointerCancel={() => setGesture(null)}
                             onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } onEdit(card.id); }}

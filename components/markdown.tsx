@@ -14,12 +14,12 @@ export function Markdown({ source, onToggle }: { source: string; onToggle?: (ind
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[[rehypeHighlight, { detect: false, ignoreMissing: true }]]}
         components={{
-          a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener" className="text-indigo-300 underline underline-offset-2">{children}</a>,
+          a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener" className="text-accent-300 underline underline-offset-2">{children}</a>,
           input: ({ type, checked }) => {
             if (type !== "checkbox") return null;
             const index = ++box;
             return <input type="checkbox" checked={!!checked} readOnly={!onToggle} disabled={!onToggle}
-              onChange={() => onToggle?.(index)} aria-label="Toggle task" className="mr-1.5 h-3.5 w-3.5 translate-y-0.5 accent-indigo-500" />;
+              onChange={() => onToggle?.(index)} aria-label="Toggle task" className="mr-1.5 h-3.5 w-3.5 translate-y-0.5 accent-accent-500" />;
           },
         }}
       >

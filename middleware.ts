@@ -27,7 +27,7 @@ export async function middleware(req: NextRequest) {
   if (staleSession) {
     const authCookies = req.cookies.getAll().filter(({ name }) => name.startsWith("sb-"));
     const clearCookies = (r: NextResponse) => authCookies.forEach(({ name }) => r.cookies.delete(name));
-    if (path.startsWith("/auth") || path === "/invite/accept") {
+    if (path === "/" || path.startsWith("/auth") || path === "/invite/accept") {
       authCookies.forEach(({ name }) => req.cookies.delete(name));
       res = NextResponse.next({ request: req });
       clearCookies(res);
@@ -40,10 +40,11 @@ export async function middleware(req: NextRequest) {
 
   const isAuthRoute = path.startsWith("/auth");
   const isInviteAcceptance = path === "/invite/accept";
+  const isLanding = path === "/"; // public marketing page; signed-in users are redirected by the page itself
   // These must stay reachable while signed in (recovery link creates a session)
   const allowWhenSignedIn = path.startsWith("/auth/reset-password") || path.startsWith("/auth/callback");
 
-  if (!user && !isAuthRoute && !isInviteAcceptance) return NextResponse.redirect(new URL("/auth/login", req.url));
+  if (!user && !isLanding && !isAuthRoute && !isInviteAcceptance) return NextResponse.redirect(new URL("/auth/login", req.url));
   if (user && isAuthRoute && !allowWhenSignedIn) return NextResponse.redirect(new URL("/", req.url));
   return res;
 }

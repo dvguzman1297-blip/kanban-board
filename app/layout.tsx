@@ -1,16 +1,22 @@
 import "./globals.css";
 import "./theme.css";
 import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/sidebar";
 import { TopBar, type Alert } from "@/components/top-bar";
 import { FocusProvider } from "@/components/focus-drawer";
 import { ToastProvider } from "@/components/toast";
+import { ConfirmProvider } from "@/components/confirm";
 import { overdueNotifications, type AppNotification, type OverdueCard } from "@/lib/notifications";
 import { AiChatWidget } from "@/components/ai-chat-widget";
 import { ThemeInitializer } from "@/components/theme-initializer";
 import { isThemePref } from "@/lib/theme";
 import { isBlockedLike, isDoneName, toISO } from "@/lib/board-utils";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const fontVars = `${geistSans.variable} ${geistMono.variable}`;
 
 export const metadata: Metadata = { title: "FlowDeck", description: "FlowDeck collaborative workspace" };
 
@@ -20,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   if (!user) {
     return (
-      <html lang="en" suppressHydrationWarning>
+      <html lang="en" className={fontVars} suppressHydrationWarning>
         <body className="antialiased">
           <ThemeInitializer />
           {children}
@@ -62,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const overdueCards = cardList.filter((c) => c.due_date && c.due_date < today && !doneIds.has(c.column_id)) as OverdueCard[];
   const overdue = overdueCards.length;
   const blocked = cardList.filter((c) => blockedIds.has(c.column_id)).length;
-  if (blocked > 0) alerts.unshift({ tone: "rose", href: "/dashboard?view=all", text: `${blocked} blocked card${blocked === 1 ? "" : "s"} need attention` });
+  if (blocked > 0) alerts.unshift({ tone: "rose", href: "/dashboard?view=all", text: `${blocked} blocked card${blocked === 1 ? " needs" : "s need"} attention` });
   if (overdue > 0) alerts.unshift({ tone: "amber", kind: "overdue", href: "/dashboard?view=all", text: `${overdue} overdue card${overdue === 1 ? "" : "s"}` });
 
   const metadataFirst = String(user.user_metadata?.first_name ?? "").trim();
@@ -73,21 +79,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = isThemePref(rawTheme) ? rawTheme : undefined;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <body className="antialiased">
         <ThemeInitializer serverTheme={theme} />
         <ToastProvider>
+        <ConfirmProvider>
         <FocusProvider>
           <div className="flex h-dvh overflow-hidden">
-            <Sidebar boards={boardList} wip={wip} email={user.email ?? ""} userId={user.id} />
+            <Sidebar boards={boardList} wip={wip} email={user.email ?? ""} userId={user.id} displayName={displayName} avatarUrl={profile?.avatar_url ?? null} theme={theme} />
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-              <TopBar boards={boardList} alerts={alerts} email={user.email ?? ""} displayName={displayName} avatarUrl={profile?.avatar_url ?? null}
-                userId={user.id} initialNotifications={(notes ?? []) as AppNotification[]} overdueNotes={overdueNotifications(overdueCards, boardName)} />
+              <TopBar boards={boardList} alerts={alerts} userId={user.id} initialNotifications={(notes ?? []) as AppNotification[]} overdueNotes={overdueNotifications(overdueCards, boardName)} />
               <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
             </div>
           </div>
           <AiChatWidget boards={boardList.filter((b) => !b.is_archived).map((b) => ({ id: b.id as string, name: b.name as string }))} />
         </FocusProvider>
+        </ConfirmProvider>
         </ToastProvider>
       </body>
     </html>

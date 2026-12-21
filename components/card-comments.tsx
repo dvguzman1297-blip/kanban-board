@@ -6,6 +6,7 @@ import { getReactions, toggleReaction } from "@/app/card-extras-actions";
 import { createClient } from "@/lib/supabase/client";
 import { REACTION_EMOJIS, type ReactionSummary } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
+import { Avatar } from "@/components/ui";
 
 export type CommentItem = {
   id: string; card_id: string; user_id: string; content: string; created_at: string; updated_at: string;
@@ -115,14 +116,14 @@ export function CardComments({ cardId, initialComments, currentUser }: {
 
   return (
     <section className="border-t border-zinc-800 pt-4">
-      <h3 className="mb-3 text-sm font-medium">Comments &amp; Discussion</h3>
+      <h3 className="fd-section-title mb-2">Comments</h3>
       <form onSubmit={post} className="space-y-2">
-        <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={5000} rows={3}
-          placeholder="Write a comment…" className="w-full resize-y rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] text-zinc-600">{draft.length}/5000</span>
-          <button disabled={pending || !draft.trim()} className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
-            <Send className="h-3.5 w-3.5" />Post Comment
+        <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={5000} rows={2} aria-label="Write a comment"
+          placeholder="Write a comment…" className="w-full resize-y rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-[13px] outline-none focus:border-accent-500" />
+        <div className="flex items-center justify-end gap-3">
+          {draft.length > 4500 && <span className="mr-auto text-[11px] text-zinc-500">{draft.length}/5000</span>}
+          <button disabled={pending || !draft.trim()} className="fd-btn fd-btn-secondary h-7 text-xs">
+            <Send className="h-3.5 w-3.5" />Comment
           </button>
         </div>
       </form>
@@ -130,11 +131,10 @@ export function CardComments({ cardId, initialComments, currentUser }: {
       <ol className="mt-4 space-y-3">
         {comments.map((comment) => {
           const authorName = comment.author.first_name || comment.author.full_name?.trim().split(/\s+/)[0] || "FlowDeck member";
-          const initials = authorName.slice(0, 1).toUpperCase();
           const own = comment.user_id === currentUser.id;
           return (
             <li key={comment.id} className="flex min-w-0 gap-2.5">
-              <span aria-label={`${authorName} avatar`} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-200">{initials}</span>
+              <Avatar name={authorName} seed={comment.user_id} className="h-6 w-6 text-[10px]" />
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <span className="max-w-full truncate text-xs font-medium text-zinc-200">{authorName}</span>
@@ -144,9 +144,9 @@ export function CardComments({ cardId, initialComments, currentUser }: {
                 {editingId === comment.id ? (
                   <div className="mt-1 space-y-1.5">
                     <textarea value={editDraft} onChange={(event) => setEditDraft(event.target.value)} maxLength={5000} rows={2}
-                      className="w-full resize-y rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm outline-none focus:border-indigo-500" />
+                      className="w-full resize-y rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm outline-none focus:border-accent-500" />
                     <div className="flex gap-2">
-                      <button onClick={() => saveEdit(comment.id)} disabled={pending || !editDraft.trim()} className="rounded bg-indigo-600 px-2.5 py-1 text-xs text-white disabled:opacity-50">Save</button>
+                      <button onClick={() => saveEdit(comment.id)} disabled={pending || !editDraft.trim()} className="rounded bg-accent-600 px-2.5 py-1 text-xs text-white disabled:opacity-50">Save</button>
                       <button onClick={() => setEditingId(null)} className="flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-500 hover:text-white"><X className="h-3 w-3" />Cancel</button>
                     </div>
                   </div>
@@ -156,7 +156,7 @@ export function CardComments({ cardId, initialComments, currentUser }: {
                     {(reactions[comment.id] ?? []).map((r) => (
                       <button key={r.emoji} type="button" onClick={() => react(comment.id, r.emoji)} aria-pressed={r.mine}
                         aria-label={`${r.emoji} ${r.count} ${r.count === 1 ? "reaction" : "reactions"}${r.mine ? ", including yours" : ""}`}
-                        className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${r.mine ? "border-indigo-500 bg-indigo-500/20 text-indigo-200" : "border-zinc-700 text-zinc-400 hover:border-zinc-500"}`}>
+                        className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${r.mine ? "border-accent-500 bg-accent-500/20 text-accent-200" : "border-zinc-700 text-zinc-400 hover:border-zinc-500"}`}>
                         <span aria-hidden>{r.emoji}</span><span className="tabular-nums">{r.count}</span>
                       </button>
                     ))}
@@ -185,7 +185,6 @@ export function CardComments({ cardId, initialComments, currentUser }: {
           );
         })}
       </ol>
-      {comments.length === 0 && <p className="mt-3 text-xs text-zinc-600">No comments yet.</p>}
-    </section>
+          </section>
   );
 }

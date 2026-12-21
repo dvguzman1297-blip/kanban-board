@@ -13,7 +13,7 @@ export const tagColor = (c: string): ColorKey => (c in PALETTE ? (c as ColorKey)
 export function TagPill({ tag }: { tag: Pick<Tag, "name" | "color"> }) {
   const k = tagColor(tag.color);
   return (
-    <span className={`inline-flex max-w-[9rem] items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] text-zinc-200 ${PALETTE[k].card}`}>
+    <span className="inline-flex max-w-[9rem] items-center gap-1 rounded-full border border-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300">
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${PALETTE[k].dot}`} />
       <span className="truncate">{tag.name}</span>
     </span>
@@ -26,7 +26,7 @@ export function CardTagPills({ cardId }: { cardId: string }) {
   const mine = (byCard[cardId] ?? []).map((id) => tags.find((t) => t.id === id)).filter((t): t is Tag => !!t);
   if (!mine.length) return null;
   return (
-    <div className="mt-2 flex flex-wrap gap-1">
+    <div className="ml-[22px] mt-2 flex flex-wrap gap-1">
       {mine.slice(0, 3).map((t) => <TagPill key={t.id} tag={t} />)}
       {mine.length > 3 && <span className="text-[10px] text-zinc-500">+{mine.length - 3}</span>}
     </div>

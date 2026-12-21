@@ -9,7 +9,7 @@ const ToastContext = createContext<(message: string, tone?: Tone) => void>(() =>
 export const useToast = () => useContext(ToastContext);
 
 const ICON = { success: CheckCircle2, error: XCircle, info: Info };
-const COLOR = { success: "text-emerald-300", error: "text-rose-300", info: "text-indigo-300" };
+const COLOR = { success: "text-emerald-300", error: "text-rose-300", info: "text-accent-300" };
 
 /** Lives in the root layout so toasts survive client-side navigation (e.g. "You have joined …" then redirect). */
 export function ToastProvider({ children }: { children: React.ReactNode }) {

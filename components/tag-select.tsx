@@ -23,9 +23,9 @@ export function TagSelect({ value, onChange, onManage }: { value: string[]; onCh
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
-        className="flex min-h-[2.5rem] w-full items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-left text-sm focus:border-indigo-500">
+        className="flex min-h-8 w-full items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-left text-[13px] focus:border-accent-500">
         <span className="flex min-w-0 flex-1 flex-wrap gap-1">
-          {selected.length ? selected.map((t) => <TagPill key={t.id} tag={t} />) : <span className="text-zinc-600">No tags</span>}
+          {selected.length ? selected.map((t) => <TagPill key={t.id} tag={t} />) : <span className="text-zinc-500">No tags</span>}
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-500 transition ${open ? "rotate-180" : ""}`} />
       </button>
@@ -38,7 +38,7 @@ export function TagSelect({ value, onChange, onManage }: { value: string[]; onCh
               return (
                 <li key={t.id} role="option" aria-selected={on}>
                   <button type="button" onClick={() => toggle(t.id)} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-zinc-800">
-                    <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? "border-indigo-500 bg-indigo-600 text-white" : "border-zinc-600"}`}>{on && <Check className="h-3 w-3" />}</span>
+                    <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? "border-accent-500 bg-accent-600 text-white" : "border-zinc-600"}`}>{on && <Check className="h-3 w-3" />}</span>
                     <TagPill tag={t} />
                   </button>
                 </li>

@@ -4,7 +4,7 @@ import { Bold, Code, Heading2, Italic, List, ListChecks, SquareCode } from "luci
 import { Markdown } from "@/components/markdown";
 import { toggleCheckbox } from "@/lib/markdown";
 
-const field = "w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-indigo-500";
+const field = "w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-[13px] leading-relaxed outline-none focus:border-accent-500";
 
 type Action = { label: string; icon: React.ReactNode; apply: (sel: string) => { text: string; select?: [number, number] } };
 
@@ -64,13 +64,13 @@ export function MarkdownEditor({ value, onChange, readOnly = false }: { value: s
         )}
       </div>
       {mode === "write" && !readOnly ? (
-        <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={6} maxLength={20000}
-          placeholder="Describe the task… Markdown is supported." className={`${field} font-mono`} />
+        <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={5} maxLength={20000}
+          placeholder="Describe the task… Markdown is supported." className={`${field} resize-y`} />
       ) : (
         <div className={`${field} min-h-[4.5rem]`}>
           {value.trim()
             ? <Markdown source={value} onToggle={readOnly ? undefined : (i) => onChange(toggleCheckbox(value, i))} />
-            : <p className="text-zinc-600">Nothing to preview.</p>}
+            : <p className="text-zinc-500">No description.</p>}
         </div>
       )}
     </div>

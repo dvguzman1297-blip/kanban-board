@@ -3,10 +3,11 @@ import { useState, useTransition } from "react";
 import { Archive, ArchiveRestore, CalendarClock, MoveRight, Tag as TagIcon, Trash2, UserPlus, X } from "lucide-react";
 import { bulkDeleteCards, bulkMoveCards, bulkTagCards, bulkUpdateCards } from "@/app/bulk-actions";
 import { memberName } from "@/lib/board-stats";
+import { useConfirm } from "@/components/confirm";
 import { TagPill } from "@/components/tags-context";
 import type { Card, Column, Member, Tag } from "@/lib/types";
 
-const sel = "h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-xs text-zinc-200 outline-none focus:border-indigo-500";
+const sel = "h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-xs text-zinc-200 outline-none focus:border-accent-500";
 const btn = "flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-50";
 
 type Panel = "move" | "due" | "assign" | "tag" | null;
@@ -24,6 +25,7 @@ export function BulkBar({ ids, cards, columns, members, tags, onClear, onCardsCh
   const [error, setError] = useState<string | null>(null);
   const [due, setDue] = useState("");
   const [pending, start] = useTransition();
+  const confirm = useConfirm();
   const picked = cards.filter((c) => ids.includes(c.id));
   const allArchived = picked.length > 0 && picked.every((c) => c.archived_at);
 
@@ -54,7 +56,7 @@ export function BulkBar({ ids, cards, columns, members, tags, onClear, onCardsCh
           {panel === "due" && (
             <>
               <input type="date" aria-label="Due date" value={due} onChange={(e) => setDue(e.target.value)} className={sel} />
-              <button disabled={pending || !due} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-500`}
+              <button disabled={pending || !due} className={`${btn} bg-accent-600 text-white hover:bg-accent-500`}
                 onClick={() => run(() => onCardsChange(ids, { due_date: due }), () => bulkUpdateCards(ids, { due_date: due }))}>Set date</button>
               <button disabled={pending} className={btn}
                 onClick={() => run(() => onCardsChange(ids, { due_date: null }), () => bulkUpdateCards(ids, { due_date: null }))}>Clear date</button>
@@ -98,7 +100,7 @@ export function BulkBar({ ids, cards, columns, members, tags, onClear, onCardsCh
           {allArchived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}{allArchived ? "Restore" : "Archive"}
         </button>
         <button className={`${btn} text-rose-300 hover:text-rose-200`} disabled={pending}
-          onClick={() => { if (!confirm(`Delete ${ids.length} card${ids.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
+          onClick={async () => { if (!(await confirm({ title: `Delete ${ids.length} card${ids.length === 1 ? "" : "s"}?`, body: "This cannot be undone." }))) return;
             run(() => onCardsRemoved(ids), () => bulkDeleteCards(ids)); onClear(); }}>
           <Trash2 className="h-3.5 w-3.5" />Delete
         </button>

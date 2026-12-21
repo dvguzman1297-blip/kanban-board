@@ -71,18 +71,19 @@ export async function togglePin(id: string, is_pinned: boolean) {
   await supabase.from("boards").update({ is_pinned }).eq("id", id);
   revalidatePath("/", "layout");
 }
-export async function archiveBoard(id: string, is_archived: boolean) {
+// `stay` keeps the current page when the board being changed isn't the one on screen.
+export async function archiveBoard(id: string, is_archived: boolean, stay = false) {
   const supabase = await createClient();
   await supabase.from("boards").update({ is_archived }).eq("id", id);
   revalidatePath("/", "layout");
-  if (is_archived) redirect("/");
+  if (is_archived && !stay) redirect("/");
 }
-export async function deleteBoard(id: string) {
+export async function deleteBoard(id: string, stay = false) {
   const supabase = await createClient();
   await removeFiles(supabase, "board_id", id);
   await supabase.from("boards").delete().eq("id", id); // cascades to columns + cards + attachment rows
   revalidatePath("/", "layout");
-  redirect("/");
+  if (!stay) redirect("/");
 }
 
 export async function createCard(input: { column_id: string; board_id: string; title: string; order_index: number; due_date?: string | null; description?: string | null; subtasks?: { id: string; title: string; done: boolean }[] } & CardAttrs) {

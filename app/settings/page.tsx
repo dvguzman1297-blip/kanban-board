@@ -11,7 +11,7 @@ export default async function SettingsPage() {
 
   const [{ data: profile }, { data: boards }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("boards").select("id, name").eq("is_archived", false).order("created_at"),
+    supabase.from("boards").select("id, name, is_archived, user_id").order("created_at"),
   ]);
 
   const meta = user.user_metadata ?? {};
@@ -23,7 +23,6 @@ export default async function SettingsPage() {
     bio: profile?.bio ?? "",
     avatar_url: profile?.avatar_url ?? null,
     default_board_id: profile?.default_board_id ?? null,
-    theme: profile?.theme ?? "dark",
     notify_invites: profile?.notify_invites ?? true,
     notify_mentions: profile?.notify_mentions ?? true,
     notify_assignments: profile?.notify_assignments ?? true,
@@ -32,14 +31,13 @@ export default async function SettingsPage() {
   return (
     <div className="h-full overflow-y-auto p-4 md:p-6">
       <div className="mx-auto max-w-3xl">
-        <h1 className="mb-1 text-xl font-semibold md:text-2xl">Settings</h1>
-        <p className="mb-6 text-sm text-zinc-500">Manage your profile, security and workspace preferences.</p>
+        <h1 className="mb-5 text-xl font-semibold tracking-tight">Settings</h1>
         <SettingsTabs
           profile={settings}
           email={user.email ?? ""}
           verified={!!user.email_confirmed_at}
           pendingEmail={user.new_email ?? null}
-          boards={(boards ?? []) as { id: string; name: string }[]}
+          boards={(boards ?? []).map((b) => ({ id: b.id as string, name: b.name as string, is_archived: !!b.is_archived, owned: b.user_id === user.id }))}
         />
       </div>
     </div>

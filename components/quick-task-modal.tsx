@@ -9,7 +9,7 @@ import { defaultDueDate } from "@/lib/board-utils";
 type Board = { id: string; name: string };
 type Col = { id: string; name: string };
 
-const field = "w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-indigo-500";
+const field = "w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-accent-500";
 const label = "mb-1 block text-xs font-medium text-zinc-500";
 
 export function QuickTaskModal({ boards, onClose }: { boards: Board[]; onClose: () => void }) {
@@ -107,7 +107,7 @@ export function QuickTaskModal({ boards, onClose }: { boards: Board[]; onClose: 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancel</button>
           <button disabled={pending || !title.trim() || !columnId}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60">
+            className="rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white hover:bg-accent-500 disabled:opacity-60">
             {pending ? "Adding…" : "Add task"}
           </button>
         </div>

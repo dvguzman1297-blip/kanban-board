@@ -10,7 +10,7 @@ import type { Column } from "@/lib/types";
 
 export type ColumnEdit = { boardId: string; onChanged: () => void };
 
-const field = "h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-indigo-500 disabled:opacity-60";
+const field = "h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-accent-500 disabled:opacity-60";
 const label = "text-xs font-medium text-zinc-400";
 const POPOVER_W = 280;
 
@@ -20,7 +20,7 @@ function WipStepper({ value, onChange, disabled, id }: { value: string; onChange
   const current = Number.isFinite(n) ? n : 0;
   const step = "flex h-9 w-9 shrink-0 items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-40";
   return (
-    <div className="flex items-center rounded-lg border border-zinc-700 bg-zinc-950 focus-within:border-indigo-500">
+    <div className="flex items-center rounded-lg border border-zinc-700 bg-zinc-950 focus-within:border-accent-500">
       <button type="button" aria-label="Decrease WIP limit" disabled={disabled || current === 0} onClick={() => onChange(current <= 1 ? "" : String(current - 1))} className={step}>
         <Minus className="h-3.5 w-3.5" />
       </button>
@@ -113,7 +113,7 @@ export function ColumnMenu({ column, edit, autoColor, onCollapse, completedHidde
     items[(at + (e.key === "ArrowRight" ? 1 : items.length - 1)) % items.length].focus();
   };
   const item = "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-zinc-300 hover:bg-zinc-800";
-  const swatch = "aspect-square w-full rounded-full text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400";
+  const swatch = "aspect-square w-full rounded-full text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400";
   const hintOn = (text: string) => ({ onMouseEnter: () => setHint(text), onFocus: () => setHint(text), onMouseLeave: () => setHint(null), onBlur: () => setHint(null) });
 
   return (
@@ -180,7 +180,7 @@ export function ColumnMenu({ column, edit, autoColor, onCollapse, completedHidde
 
                 {error && <p role="alert" className="break-words text-xs text-rose-400">{error}</p>}
                 {dirty && (
-                  <button disabled={pending} className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60">
+                  <button disabled={pending} className="w-full rounded-lg bg-accent-600 px-3 py-2 text-sm font-medium text-white hover:bg-accent-500 disabled:opacity-60">
                     {pending ? "Saving…" : "Save changes"}
                   </button>
                 )}
@@ -226,7 +226,7 @@ export function AddColumn({ boardId, count, onChanged }: { boardId: string; coun
   };
 
   return (
-    <div className="w-[82vw] max-w-xs shrink-0 snap-start md:w-60">
+    <div className={`w-[82vw] max-w-xs shrink-0 snap-start ${adding ? "md:w-60" : "md:w-8"}`}>
       {adding ? (
         <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && reset()} className="space-y-4 rounded-xl border border-zinc-700 bg-zinc-900/60 p-4">
           <div className="space-y-1.5">
@@ -240,12 +240,12 @@ export function AddColumn({ boardId, count, onChanged }: { boardId: string; coun
           {error && <p role="alert" className="break-words text-xs text-rose-400">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={reset} className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancel</button>
-            <button disabled={pending || !name.trim()} className="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60">{pending ? "Adding…" : "Add column"}</button>
+            <button disabled={pending || !name.trim()} className="flex-1 rounded-lg bg-accent-600 px-3 py-2 text-sm font-medium text-white hover:bg-accent-500 disabled:opacity-60">{pending ? "Adding…" : "Add column"}</button>
           </div>
         </form>
       ) : (
-        <button onClick={() => setAdding(true)} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-700/70 text-sm text-zinc-400 hover:border-zinc-500 hover:text-zinc-100">
-          <Plus className="h-4 w-4" /> Add column
+        <button onClick={() => setAdding(true)} title="Add column" className="fd-btn fd-btn-ghost h-10 w-full bg-zinc-800/25 md:px-0">
+          <Plus className="h-4 w-4" /><span className="md:sr-only">Add column</span>
         </button>
       )}
     </div>

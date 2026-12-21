@@ -9,10 +9,10 @@ export function NotificationsPage({ userId, initial, derived }: { userId: string
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold md:text-2xl">Notifications</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Notifications</h1>
             <p className="text-sm text-zinc-500">{unread ? `${unread} unread` : "You’re all caught up."}</p>
           </div>
-          {unread > 0 && <button onClick={markAllRead} className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800">Mark all as read</button>}
+          {unread > 0 && <button onClick={markAllRead} className="fd-btn fd-btn-secondary">Mark all as read</button>}
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-2">
           <NotificationList items={items} onRead={markRead} onPatch={patch} />

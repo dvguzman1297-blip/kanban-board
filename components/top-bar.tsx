@@ -1,9 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Plus, Search, Settings } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Bell, Plus, Search, Sparkles } from "lucide-react";
 import { CommandPalette } from "@/components/command-palette";
 import { QuickTaskModal } from "@/components/quick-task-modal";
 import { NotificationList, useNotifications } from "@/components/notifications";
@@ -12,7 +10,7 @@ import type { AppNotification } from "@/lib/notifications";
 type Board = { id: string; name: string; is_archived: boolean };
 export type Alert = { text: string; href: string; tone: "rose" | "amber"; kind?: "overdue" };
 
-function Popover({ button, children, wide = false }: { wide?: boolean; button: (open: boolean, toggle: () => void) => React.ReactNode; children: (close: () => void) => React.ReactNode }) {
+function Popover({ button, children }: { button: (toggle: () => void) => React.ReactNode; children: (close: () => void) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -25,9 +23,9 @@ function Popover({ button, children, wide = false }: { wide?: boolean; button: (
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      {button(open, () => setOpen((o) => !o))}
+      {button(() => setOpen((o) => !o))}
       {open && (
-        <div className={`absolute right-0 top-11 z-50 rounded-xl border border-zinc-800 bg-zinc-900 p-2 shadow-xl ${wide ? "w-[26rem] max-w-[calc(100vw-1rem)]" : "w-72"}`}>
+        <div className="fd-menu absolute right-0 top-10 z-50 w-[24rem] max-w-[calc(100vw-1rem)] max-sm:fixed max-sm:right-2 max-sm:top-12">
           {children(() => setOpen(false))}
         </div>
       )}
@@ -35,14 +33,15 @@ function Popover({ button, children, wide = false }: { wide?: boolean; button: (
   );
 }
 
-export function TopBar({ boards, alerts, email, displayName, avatarUrl, userId, initialNotifications, overdueNotes }: { boards: Board[]; alerts: Alert[]; email: string; displayName: string; avatarUrl: string | null; userId: string; initialNotifications: AppNotification[]; overdueNotes: AppNotification[] }) {
+export function TopBar({ boards, alerts, userId, initialNotifications, overdueNotes }: { boards: Board[]; alerts: Alert[]; userId: string; initialNotifications: AppNotification[]; overdueNotes: AppNotification[] }) {
   const { items: notes, unread, patch, markRead, markAllRead } = useNotifications(userId, initialNotifications, overdueNotes);
   // Overdue cards are counted individually (they are listed above), so their summary alert is not counted again.
   const badge = unread + overdueNotes.length + alerts.filter((a) => a.kind !== "overdue").length;
+  // The overdue summary is only useful when the list below is too short to show every overdue card.
+  const shownAlerts = notes.length > 8 ? alerts : alerts.filter((a) => a.kind !== "overdue");
   const [palette, setPalette] = useState(false);
   const [quick, setQuick] = useState(false);
   const active = boards.filter((b) => !b.is_archived);
-  const initial = (displayName || email || "?").trim()[0]?.toUpperCase() ?? "?";
 
   // Ctrl/Cmd + K opens the search palette from anywhere
   useEffect(() => {
@@ -53,28 +52,27 @@ export function TopBar({ boards, alerts, email, displayName, avatarUrl, userId, 
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  const iconBtn = "relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100";
-
   return (
     <>
-      <header className="flex items-center gap-2 border-b border-zinc-800 bg-zinc-950 py-2.5 pl-14 pr-3 md:px-6">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-zinc-800 bg-zinc-950 pl-14 pr-2 md:pl-3 md:pr-3">
         <button onClick={() => setPalette(true)}
-          className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-500 hover:border-zinc-700">
-          <Search className="h-4 w-4 shrink-0" />
-          <span className="flex-1 truncate text-left">Search workspace…</span>
-          <kbd className="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] sm:block">Ctrl K</kbd>
+          className="flex h-8 min-w-0 max-w-xs flex-1 items-center gap-2 rounded-md border border-zinc-800 px-2.5 text-[13px] text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-300">
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <span className="flex-1 truncate text-left">Search or jump to…</span>
+          <kbd className="fd-kbd hidden sm:block">Ctrl K</kbd>
         </button>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <button onClick={() => setQuick(true)} disabled={active.length === 0}
-            className="flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
-            <Plus className="h-4 w-4" /><span className="hidden sm:inline">Quick Task</span>
-          </button>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {active.length > 0 && (
+            <button data-ai-toggle onClick={() => window.dispatchEvent(new Event("flowdeck:ask-ai"))} title="Ask AI about your boards" aria-label="Ask AI" className="fd-btn fd-btn-ghost">
+              <Sparkles className="h-4 w-4" /><span className="hidden sm:inline">Ask AI</span>
+            </button>
+          )}
 
-          <Popover wide button={(_o, toggle) => (
-            <button onClick={toggle} title="Notifications" aria-label={`Notifications${badge ? `, ${badge} unread` : ""}`} className={iconBtn}>
+          <Popover button={(toggle) => (
+            <button onClick={toggle} title="Notifications" aria-label={`Notifications${badge ? `, ${badge} unread` : ""}`} className="fd-icon-btn relative">
               <Bell className="h-4 w-4" />
-              {badge > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">{badge > 99 ? "99+" : badge}</span>}
+              {badge > 0 && <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-semibold text-white">{badge > 99 ? "99+" : badge}</span>}
             </button>
           )}>
             {(close) => (
@@ -82,19 +80,19 @@ export function TopBar({ boards, alerts, email, displayName, avatarUrl, userId, 
                 <div className="flex items-center justify-between px-3 py-2">
                   <h2 className="text-sm font-semibold">Notifications</h2>
                   <div className="flex items-center gap-3 text-xs">
-                    {unread > 0 && <button onClick={markAllRead} className="text-indigo-300 hover:text-indigo-200">Mark all read</button>}
+                    {unread > 0 && <button onClick={markAllRead} className="text-accent-300 hover:text-accent-200">Mark all read</button>}
                     <Link href="/notifications" onClick={close} className="text-zinc-400 hover:text-zinc-200">View all</Link>
                   </div>
                 </div>
                 <NotificationList items={notes.slice(0, 8)} onRead={markRead} onPatch={patch} onNavigate={close} empty="No notifications yet." />
-                {alerts.length > 0 && (
+                {shownAlerts.length > 0 && (
                   <>
-                    <h3 className="mt-2 border-t border-zinc-800 px-3 pb-1 pt-3 text-[11px] uppercase tracking-wide text-zinc-500">Board alerts</h3>
+                    <h3 className="mt-2 border-t border-zinc-800 px-3 pb-1 pt-3 text-xs text-zinc-500">Board alerts</h3>
                     <ul>
-                      {alerts.map((a, i) => (
+                      {shownAlerts.map((a, i) => (
                         <li key={i}>
-                          <Link href={a.href} onClick={close} className="flex items-start gap-2 rounded-lg px-3 py-2 text-sm hover:bg-zinc-800">
-                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.tone === "rose" ? "bg-rose-500" : "bg-amber-500"}`} />{a.text}
+                          <Link href={a.href} onClick={close} className="flex items-start gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-zinc-800">
+                            <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${a.tone === "rose" ? "bg-rose-500" : "bg-amber-500"}`} />{a.text}
                           </Link>
                         </li>
                       ))}
@@ -105,44 +103,14 @@ export function TopBar({ boards, alerts, email, displayName, avatarUrl, userId, 
             )}
           </Popover>
 
-          <Popover button={(_o, toggle) => (
-            <button onClick={toggle} title="Settings" aria-label="Settings" className={iconBtn}><Settings className="h-4 w-4" /></button>
-          )}>
-            {() => (
-              <div className="space-y-1 p-1 text-sm">
-                <div className="flex items-center justify-between rounded-lg px-3 py-2"><span>Theme</span><ThemeToggle /></div>
-                <div className="rounded-lg px-3 py-2 text-xs text-zinc-500">
-                  <p className="mb-1 font-medium text-zinc-400">Shortcuts</p>
-                  <p>Ctrl K — search workspace</p>
-                  <p>Esc — close dialogs and menus</p>
-                </div>
-              </div>
-            )}
-          </Popover>
+          <button onClick={() => setQuick(true)} disabled={active.length === 0} aria-label="New task" className="fd-btn fd-btn-primary ml-1">
+            <Plus className="h-4 w-4" /><span className="hidden sm:inline">New task</span>
+          </button>
 
-          <Popover button={(_o, toggle) => (
-            <button onClick={toggle} title="Account" aria-label="Account"
-              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-sm font-semibold text-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : initial}
-            </button>
-          )}>
-            {(close) => (
-              <div className="space-y-2 p-2 text-sm">
-                <div className="px-1">
-                  {displayName && <p className="truncate font-medium">{displayName}</p>}
-                  <p className="truncate text-xs text-zinc-500">{email}</p>
-                </div>
-                <Link href="/settings" onClick={close} className="block rounded-lg px-3 py-1.5 text-zinc-300 hover:bg-zinc-800">Account settings</Link>
-                <button onClick={async () => { await createClient().auth.signOut(); location.href = "/auth/login"; }}
-                  className="w-full rounded-lg border border-zinc-800 py-1.5 text-zinc-300 hover:bg-zinc-800">Sign out</button>
-              </div>
-            )}
-          </Popover>
         </div>
       </header>
 
-      {palette && <CommandPalette boards={boards} onClose={() => setPalette(false)} />}
+      {palette && <CommandPalette boards={boards} onClose={() => setPalette(false)} onNewTask={() => setQuick(true)} />}
       {quick && <QuickTaskModal boards={active} onClose={() => setQuick(false)} />}
     </>
   );

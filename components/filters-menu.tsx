@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ListFilter } from "lucide-react";
 
-const select = "fd-select h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm capitalize outline-none focus:border-indigo-500";
+const select = "fd-select h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm capitalize outline-none focus:border-accent-500";
 
 /** One "Filters" button instead of a row of dropdowns; shows how many filters are active. */
 export function FiltersMenu({ priority, energy, onPriority, onEnergy }: {
@@ -24,9 +24,9 @@ export function FiltersMenu({ priority, energy, onPriority, onEnergy }: {
   return (
     <div ref={root} className="relative">
       <button onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open}
-        className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm ${active ? "border-indigo-500 bg-indigo-500/15 text-indigo-200" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"}`}>
+        className={`fd-btn ${active ? "fd-btn-active" : "fd-btn-ghost"}`}>
         <ListFilter className="h-4 w-4" />Filters
-        {active > 0 && <span className="rounded-full bg-indigo-500 px-1.5 text-[11px] font-medium leading-5 text-white">{active}</span>}
+        {active > 0 && <span className="rounded-full bg-accent-500 px-1.5 text-[11px] font-medium leading-5 text-white">{active}</span>}
       </button>
       {open && (
         <div role="dialog" aria-label="Filter cards" className="absolute left-0 top-11 z-40 w-64 space-y-3 rounded-xl border border-zinc-700 bg-zinc-900 p-4 shadow-xl">

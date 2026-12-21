@@ -77,7 +77,7 @@ async function purgeOldAvatars(supabase: Supabase, userId: string, keep: string 
 }
 
 export async function updatePreferences(input: unknown): Promise<ActionResult> {
-  const parsed = preferencesSchema.safeParse(input);
+  const parsed = preferencesSchema.partial().safeParse(input); // each control saves just its own field
   if (!parsed.success) return { ok: false, error: "Invalid preferences.", fieldErrors: fieldErrors(parsed.error) };
   const { supabase, user } = await currentUser();
   if (!user) return SESSION_EXPIRED;
